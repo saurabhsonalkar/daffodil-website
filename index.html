@@ -129,22 +129,13 @@
     .floating-love {
       position: absolute;
       top: -8vh;
-      color: rgba(246, 195, 197, .55);
+      color: rgba(230, 199, 156, .72);
       font-size: var(--love-size, 18px);
       line-height: 1;
-      text-shadow: 0 0 12px rgba(246, 195, 197, .25);
+      text-shadow: 0 0 10px rgba(230, 199, 156, .18);
       pointer-events: none;
       opacity: 0;
       animation: love-fall var(--love-duration, 26s) linear var(--love-delay, 0s) infinite;
-    }
-    .firefly {
-      position: absolute;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #ffe4ae;
-      box-shadow: 0 0 8px 2px rgba(255, 224, 168, .55), 0 0 20px 6px rgba(255, 224, 168, .18);
-      animation: firefly-glow var(--firefly-duration, 4s) ease-in-out var(--firefly-delay, 0s) infinite alternate;
     }
     .topbar {
       position: sticky;
@@ -457,10 +448,6 @@
     @keyframes rose-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
     @keyframes leaf-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
     @keyframes orbit-heart { 0%, 100% { opacity: .55; transform: translateY(4px) scale(.9) rotate(-8deg); } 50% { opacity: 1; transform: translateY(-8px) scale(1.16) rotate(8deg); } }
-    @keyframes firefly-glow {
-      from { opacity: .18; transform: translate3d(-5px, 3px, 0) scale(.65); }
-      to { opacity: .95; transform: translate3d(7px, -8px, 0) scale(1.2); }
-    }
     @keyframes handshake-gentle { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-3px) rotate(-1.5deg); } 65% { transform: translateY(1px) rotate(1deg); } }
     @keyframes love-fall {
       0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0deg); }
@@ -1025,7 +1012,7 @@
     </header>
 
     <main>
-      <audio id="birthdayAudio" loop preload="none" src="Video%20Project%201.mp3"></audio>
+      <audio id="birthdayAudio" loop preload="auto" src="Video%20Project%201.mp3"></audio>
       <section class="hero" aria-labelledby="birthday-title">
         <div class="hero-copy">
           <p class="eyebrow">For Rutuja <span aria-hidden="true">·</span> December 23</p>
@@ -1235,10 +1222,47 @@
     const surprisePage = document.getElementById('surprisePage');
     const birthdayAudio = document.getElementById('birthdayAudio');
     const musicControl = document.getElementById('musicControl');
+    let audioFadeTimer = null;
+
+    function fadeAudioIn(targetVolume = 0.8, duration = 10000) {
+      if (audioFadeTimer) window.clearInterval(audioFadeTimer);
+      const startVolume = 0.03;
+      const startedAt = performance.now();
+      birthdayAudio.volume = startVolume;
+      audioFadeTimer = window.setInterval(() => {
+        const elapsed = performance.now() - startedAt;
+        const progress = Math.min(1, elapsed / duration);
+        birthdayAudio.volume = startVolume + (targetVolume - startVolume) * progress;
+        if (progress >= 1) {
+          window.clearInterval(audioFadeTimer);
+          audioFadeTimer = null;
+          birthdayAudio.volume = targetVolume;
+        }
+      }, 100);
+    }
+
+    function stopAudioFade() {
+      if (!audioFadeTimer) return;
+      window.clearInterval(audioFadeTimer);
+      audioFadeTimer = null;
+    }
 
     passwordForm.addEventListener('submit', (event) => {
       event.preventDefault();
       if (passwordInput.value === 'Happy Birth Day') {
+        birthdayAudio.muted = false;
+        birthdayAudio.volume = 0.03;
+        const playbackAttempt = birthdayAudio.play();
+
+        playbackAttempt.then(() => {
+          fadeAudioIn();
+          musicControl.setAttribute('aria-pressed', 'true');
+          musicControl.setAttribute('aria-label', 'Pause music');
+        }).catch(() => {
+          musicControl.setAttribute('aria-pressed', 'false');
+          musicControl.setAttribute('aria-label', 'Start music');
+        });
+
         passwordGate.hidden = true;
         document.body.classList.remove('password-gate-open');
         surprisePage.hidden = false;
@@ -1246,15 +1270,6 @@
         passwordError.textContent = '';
         passwordInput.blur();
         window.scrollTo(0, 0);
-        birthdayAudio.muted = false;
-        birthdayAudio.volume = 1;
-        birthdayAudio.play().then(() => {
-          musicControl.setAttribute('aria-pressed', 'true');
-          musicControl.setAttribute('aria-label', 'Pause music');
-        }).catch(() => {
-          musicControl.setAttribute('aria-pressed', 'false');
-          musicControl.setAttribute('aria-label', 'Start music');
-        });
         return;
       }
       passwordError.textContent = 'Incorrect password. Please try again.';
@@ -1293,11 +1308,13 @@
       if (birthdayAudio.muted) {
         birthdayAudio.muted = false;
         if (birthdayAudio.paused) {
-          birthdayAudio.play().catch(() => {
+          birthdayAudio.volume = 0.03;
+          birthdayAudio.play().then(() => fadeAudioIn()).catch(() => {
             musicControl.setAttribute('aria-label', 'Unable to play audio');
             loveStatus.textContent = 'The audio could not be played.';
           });
         } else {
+          fadeAudioIn();
           musicControl.setAttribute('aria-pressed', 'true');
           musicControl.setAttribute('aria-label', 'Pause music');
           loveStatus.textContent = 'Music playing.';
@@ -1305,10 +1322,13 @@
         return;
       }
       if (!birthdayAudio.paused) {
+        stopAudioFade();
         birthdayAudio.pause();
         return;
       }
-      birthdayAudio.play().catch(() => {
+      birthdayAudio.play().then(() => {
+        if (birthdayAudio.volume < 0.79) fadeAudioIn();
+      }).catch(() => {
         musicControl.setAttribute('aria-label', 'Unable to play audio');
         loveStatus.textContent = 'The audio could not be played.';
       });
@@ -1398,29 +1418,20 @@
       if (origin) sendLove(origin);
     }
 
-    const loveSymbols = ['❤️‍🔥', '💘', '💗', '💞', '💖', '💓', '💝', '🌸', '✨'];
+    const loveSymbols = ['♥', '♡', '✨', '✧', '❀', '⋆', '*', '❋', '☾', '✦'];
     const loveField = document.getElementById('loveField');
-    for (let i = 0; i < 20; i += 1) {
+    for (let i = 0; i < 24; i += 1) {
       const symbol = document.createElement('span');
       symbol.className = 'floating-love';
       symbol.setAttribute('aria-hidden', 'true');
       symbol.textContent = loveSymbols[Math.floor(Math.random() * loveSymbols.length)];
       symbol.style.left = `${Math.random() * 100}%`;
-      symbol.style.setProperty('--love-size', `${13 + Math.random() * 12}px`);
-      symbol.style.setProperty('--love-duration', `${22 + Math.random() * 16}s`);
-      symbol.style.setProperty('--love-delay', `${Math.random() * -36}s`);
-      symbol.style.setProperty('--love-drift', `${Math.random() * 130 - 65}px`);
+      symbol.style.setProperty('--love-size', '24px');
+      symbol.style.setProperty('--love-duration', `${24 + Math.random() * 18}s`);
+      symbol.style.setProperty('--love-delay', `${Math.random() * -42}s`);
+      symbol.style.setProperty('--love-drift', `${Math.random() * 100 - 50}px`);
+      symbol.style.opacity = `${.28 + Math.random() * .38}`;
       loveField.appendChild(symbol);
-    }
-
-    for (let i = 0; i < 7; i += 1) {
-      const firefly = document.createElement('span');
-      firefly.className = 'firefly';
-      firefly.style.left = `${8 + Math.random() * 84}%`;
-      firefly.style.top = `${12 + Math.random() * 76}%`;
-      firefly.style.setProperty('--firefly-duration', `${3 + Math.random() * 4}s`);
-      firefly.style.setProperty('--firefly-delay', `${Math.random() * -5}s`);
-      loveField.appendChild(firefly);
     }
 
     if ('IntersectionObserver' in window) {
