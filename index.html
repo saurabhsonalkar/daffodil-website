@@ -1234,6 +1234,7 @@
     const passwordError = document.getElementById('passwordError');
     const surprisePage = document.getElementById('surprisePage');
     const birthdayAudio = document.getElementById('birthdayAudio');
+    const musicControl = document.getElementById('musicControl');
 
     passwordForm.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -1245,8 +1246,15 @@
         passwordError.textContent = '';
         passwordInput.blur();
         window.scrollTo(0, 0);
-        birthdayAudio.muted = true;
-        birthdayAudio.play().catch(() => {});
+        birthdayAudio.muted = false;
+        birthdayAudio.volume = 1;
+        birthdayAudio.play().then(() => {
+          musicControl.setAttribute('aria-pressed', 'true');
+          musicControl.setAttribute('aria-label', 'Pause music');
+        }).catch(() => {
+          musicControl.setAttribute('aria-pressed', 'false');
+          musicControl.setAttribute('aria-label', 'Start music');
+        });
         return;
       }
       passwordError.textContent = 'Incorrect password. Please try again.';
@@ -1260,7 +1268,6 @@
       passwordError.textContent = '';
     });
 
-    const musicControl = document.getElementById('musicControl');
     const musicSeek = document.getElementById('musicSeek');
     const heartbeatLine = document.getElementById('heartbeatLine');
     const heartbeatProgress = document.getElementById('heartbeatProgress');
