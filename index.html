@@ -38,6 +38,67 @@
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
     }
+    body.password-gate-open { overflow: hidden; }
+    body.password-gate-open .page,
+    body.password-gate-open .scroll-progress,
+    body.password-gate-open .love-field { visibility: hidden; display: none; }
+    body.password-gate-open::before { display: none; }
+    .password-gate {
+      position: fixed;
+      z-index: 9999;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #1b111c;
+    }
+    .password-gate[hidden] { display: none; }
+    .password-form {
+      width: min(390px, 100%);
+      padding: 34px;
+      border: 1px solid rgba(255, 248, 237, .18);
+      border-radius: 24px;
+      background: rgba(49, 29, 48, .92);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .38);
+      text-align: center;
+    }
+    .password-form h2 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 2.1rem;
+      font-weight: 500;
+    }
+    .password-form p { margin: 0 0 22px; color: var(--muted); font-size: .85rem; }
+    .password-form input {
+      width: 100%;
+      height: 48px;
+      padding: 0 15px;
+      border: 1px solid rgba(255, 248, 237, .22);
+      border-radius: 99px;
+      background: rgba(255, 248, 237, .06);
+      color: var(--cream);
+      font: inherit;
+      outline: none;
+    }
+    .password-form input:focus { border-color: var(--rose-light); box-shadow: 0 0 0 3px rgba(246, 195, 197, .12); }
+    .password-form button {
+      width: 100%;
+      height: 48px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 99px;
+      background: linear-gradient(115deg, #f0cda6, #edb4b8);
+      color: #2c1825;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .password-error { min-height: 18px; margin: 12px 0 0 !important; color: #ffc7ca !important; }
+    .password-form.is-shaking { animation: gate-shake .32s ease; }
+    @keyframes gate-shake {
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
     body::before {
       position: fixed;
       z-index: 0;
@@ -118,6 +179,7 @@
       letter-spacing: .19em;
       text-transform: uppercase;
     }
+    #birthdayAudio { display: none; }
 
     .hero {
       width: min(1160px, calc(100% - 64px));
@@ -239,7 +301,7 @@
       outline: 2px solid var(--rose-light);
       outline-offset: 5px;
     }
-    .art-card::before, .art-card::after {
+    .art-card::before {
       position: absolute;
       content: "";
       pointer-events: none;
@@ -250,14 +312,88 @@
       border-radius: inherit;
       background: linear-gradient(180deg, rgba(35, 19, 31, .02) 40%, rgba(35, 19, 31, .56));
     }
-    .art-card::after {
+    .music-control {
+      position: absolute;
+      z-index: 3;
       top: 21px;
       right: 20px;
       width: 30px;
       height: 30px;
+      padding: 0;
       border: 1px solid rgba(255, 248, 237, .7);
       border-radius: 50%;
+      background: rgba(62, 32, 57, .12);
       box-shadow: 0 0 20px rgba(255, 248, 237, .3), inset 0 0 12px rgba(255, 248, 237, .2);
+      color: transparent;
+      cursor: pointer;
+      font-size: 0;
+    }
+    .music-control::before {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 7px solid var(--cream);
+      transform: translate(-40%, -50%);
+      content: "";
+    }
+    .music-control[aria-pressed="true"]::before {
+      width: 7px;
+      height: 8px;
+      border: 0;
+      background: linear-gradient(90deg, var(--cream) 0 35%, transparent 35% 65%, var(--cream) 65%);
+      transform: translate(-50%, -50%);
+    }
+    .music-control:hover { background: rgba(246, 195, 197, .18); }
+    .music-control:focus-visible { outline: 2px solid var(--rose-light); outline-offset: 3px; }
+    .music-timeline {
+      position: absolute;
+      z-index: 3;
+      top: 21px;
+      right: 58px;
+      width: min(128px, calc(100% - 96px));
+      height: 30px;
+      display: flex;
+      align-items: center;
+    }
+    .heartbeat-line {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .heartbeat-line .track {
+      fill: none;
+      stroke: rgba(255, 248, 237, .28);
+      stroke-width: 1.2;
+    }
+    .heartbeat-line .progress {
+      fill: none;
+      stroke: var(--rose-light);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-dasharray: 118;
+      stroke-dashoffset: 118;
+      filter: drop-shadow(0 0 3px rgba(246, 195, 197, .7));
+    }
+    .heartbeat-line.is-playing .progress { animation: heartbeat-glow .95s ease-in-out infinite; }
+    .music-seek {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 30px;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    @keyframes heartbeat-glow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(246, 195, 197, .55)); }
+      45% { filter: drop-shadow(0 0 6px rgba(246, 195, 197, .95)); }
     }
     .art-card svg { width: 88%; height: 88%; overflow: visible; pointer-events: none; }
     .garden-leaves { transform-box: fill-box; transform-origin: 50% 100%; animation: leaf-sway 4.8s ease-in-out infinite alternate; }
@@ -772,7 +908,18 @@
     }
     @media (max-width: 760px) {
       .topbar { width: calc(100% - 40px); height: 64px; }
-      .top-note { font-size: .57rem; letter-spacing: .13em; }
+      .music-control {
+        top: 14px;
+        right: 13px;
+        width: 27px;
+        height: 27px;
+      }
+      .music-timeline {
+        top: 14px;
+        right: 47px;
+        width: min(92px, calc(100% - 74px));
+        height: 27px;
+      }
       .hero {
         width: calc(100% - 44px);
         min-height: auto;
@@ -786,6 +933,7 @@
       .hero-intro { max-width: 440px; margin-top: 19px; font-size: .91rem; line-height: 1.78; }
       .hero-actions { flex-wrap: wrap; margin-top: 26px; }
       .art-wrap { width: min(86%, 350px); justify-self: center; margin-top: -5px; }
+      .art-script { right: 12px; bottom: 20px; left: 12px; font-size: .82rem; }
       .art-caption { right: -6%; bottom: -12px; font-size: .87rem; }
       .memory {
         width: calc(100% - 48px);
@@ -837,6 +985,8 @@
       .primary-button { padding: 0 19px; }
       .text-button { font-size: .75rem; }
       .memory { width: calc(100% - 40px); }
+      .music-control { top: 12px; right: 10px; width: 25px; height: 25px; }
+      .music-timeline { top: 12px; right: 42px; width: min(78px, calc(100% - 68px)); height: 25px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -849,25 +999,32 @@
     }
   </style>
 </head>
-<body>
+<body class="password-gate-open">
+  <section class="password-gate" id="passwordGate" aria-labelledby="passwordGateTitle">
+    <form class="password-form" id="passwordForm">
+      <h2 id="passwordGateTitle">For Rutuja</h2>
+      <p>Enter the password to continue.</p>
+      <input id="passwordInput" type="password" autocomplete="off" aria-describedby="passwordError" required />
+      <button type="submit">Continue</button>
+      <p class="password-error" id="passwordError" aria-live="polite"></p>
+    </form>
+  </section>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <div class="love-field" id="loveField" aria-hidden="true"></div>
-  <div class="page">
+  <div class="page" id="surprisePage" hidden>
     <header class="topbar">
       <div class="brand-names">Saurabh <span class="brand-heart" aria-hidden="true">♡</span> Rutuja</div>
       <p class="top-note">A little birthday surprise</p>
     </header>
 
     <main>
+      <audio id="birthdayAudio" loop preload="none" src="Video%20Project%201.mp3"></audio>
       <section class="hero" aria-labelledby="birthday-title">
         <div class="hero-copy">
           <p class="eyebrow">For Rutuja <span aria-hidden="true">·</span> December 23</p>
           <h1 id="birthday-title">Happy Birthday,<br><em>Rutuja.</em></h1>
           <p class="hero-intro">If I could send you one thing across all these miles, it would be this: no distance could ever lessen how deeply you are loved.</p>
           <div class="hero-actions">
-            <button class="primary-button" id="beginStory" type="button">
-              Begin your surprise <span aria-hidden="true">↗</span>
-            </button>
             <button class="text-button" id="openLetter" type="button" aria-expanded="false" aria-controls="surprise">Open your letter ↓</button>
           </div>
         </div>
@@ -877,7 +1034,15 @@
           <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
           <span class="sparkle sparkle-two" aria-hidden="true">✧</span>
           <span class="sparkle sparkle-three" aria-hidden="true">✦</span>
-          <button class="art-card" id="heartButton" type="button" aria-label="Tap the heart to send Rutuja a little love">
+          <div class="art-card" id="heartButton" role="button" tabindex="0" aria-label="Tap the heart to send Rutuja a little love">
+            <div class="music-timeline">
+              <svg class="heartbeat-line" id="heartbeatLine" viewBox="0 0 118 30" preserveAspectRatio="none" aria-hidden="true">
+                <path class="track" d="M0 16 H20 L26 16 L31 11 L37 22 L43 5 L49 16 H66 L72 16 L77 11 L83 22 L89 5 L95 16 H118" />
+                <path class="progress" id="heartbeatProgress" pathLength="118" d="M0 16 H20 L26 16 L31 11 L37 22 L43 5 L49 16 H66 L72 16 L77 11 L83 22 L89 5 L95 16 H118" />
+              </svg>
+              <input class="music-seek" id="musicSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Music timeline" />
+            </div>
+            <button class="music-control" id="musicControl" type="button" aria-label="Start music" aria-pressed="false"></button>
             <svg viewBox="0 0 400 460" role="img" aria-label="A rose-gold heart surrounded by blooming roses">
               <defs>
                 <linearGradient id="heartLine" x1="91" y1="126" x2="309" y2="344" gradientUnits="userSpaceOnUse">
@@ -930,7 +1095,7 @@
             <span class="orbit-heart orbit-heart-two" aria-hidden="true">♥</span>
             <span class="orbit-heart orbit-heart-three" aria-hidden="true">♥</span>
             <span class="art-script" aria-hidden="true">With you, every place feels like home. ♡</span>
-          </button>
+          </div>
           <div class="art-caption">Tap for a little love ♡</div>
         </div>
       </section>
@@ -1054,8 +1219,110 @@
   </div>
 
   <script>
+    const passwordGate = document.getElementById('passwordGate');
+    const passwordForm = document.getElementById('passwordForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const passwordError = document.getElementById('passwordError');
+    const surprisePage = document.getElementById('surprisePage');
+    const birthdayAudio = document.getElementById('birthdayAudio');
+
+    passwordForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (passwordInput.value === 'Happy Birth Day') {
+        passwordGate.hidden = true;
+        document.body.classList.remove('password-gate-open');
+        surprisePage.hidden = false;
+        passwordInput.value = '';
+        passwordError.textContent = '';
+        passwordInput.blur();
+        window.scrollTo(0, 0);
+        birthdayAudio.muted = true;
+        birthdayAudio.play().catch(() => {});
+        return;
+      }
+      passwordError.textContent = 'Incorrect password. Please try again.';
+      passwordForm.classList.remove('is-shaking');
+      void passwordForm.offsetWidth;
+      passwordForm.classList.add('is-shaking');
+      passwordInput.select();
+    });
+
+    passwordInput.addEventListener('input', () => {
+      passwordError.textContent = '';
+    });
+
+    const musicControl = document.getElementById('musicControl');
+    const musicSeek = document.getElementById('musicSeek');
+    const heartbeatLine = document.getElementById('heartbeatLine');
+    const heartbeatProgress = document.getElementById('heartbeatProgress');
+
+    function updateTimeline() {
+      const duration = Number.isFinite(birthdayAudio.duration) ? birthdayAudio.duration : 0;
+      const progress = duration > 0 ? birthdayAudio.currentTime / duration : 0;
+      musicSeek.value = String(progress * 100);
+      heartbeatProgress.style.strokeDashoffset = String(118 * (1 - progress));
+    }
+
+    birthdayAudio.addEventListener('loadedmetadata', updateTimeline);
+    birthdayAudio.addEventListener('timeupdate', updateTimeline);
+    birthdayAudio.addEventListener('durationchange', updateTimeline);
+    musicSeek.addEventListener('input', () => {
+      if (!Number.isFinite(birthdayAudio.duration)) return;
+      birthdayAudio.currentTime = (Number(musicSeek.value) / 100) * birthdayAudio.duration;
+      updateTimeline();
+    });
+
+    musicControl.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (birthdayAudio.muted) {
+        birthdayAudio.muted = false;
+        if (birthdayAudio.paused) {
+          birthdayAudio.play().catch(() => {
+            musicControl.setAttribute('aria-label', 'Unable to play audio');
+            loveStatus.textContent = 'The audio could not be played.';
+          });
+        } else {
+          musicControl.setAttribute('aria-pressed', 'true');
+          musicControl.setAttribute('aria-label', 'Pause music');
+          loveStatus.textContent = 'Music playing.';
+        }
+        return;
+      }
+      if (!birthdayAudio.paused) {
+        birthdayAudio.pause();
+        return;
+      }
+      birthdayAudio.play().catch(() => {
+        musicControl.setAttribute('aria-label', 'Unable to play audio');
+        loveStatus.textContent = 'The audio could not be played.';
+      });
+    });
+
+    birthdayAudio.addEventListener('play', () => {
+      musicControl.setAttribute('aria-pressed', 'true');
+      musicControl.setAttribute('aria-label', birthdayAudio.muted ? 'Unmute music' : 'Pause music');
+      heartbeatLine.classList.add('is-playing');
+      loveStatus.textContent = birthdayAudio.muted ? 'Music running silently.' : 'Music playing.';
+    });
+    birthdayAudio.addEventListener('pause', () => {
+      heartbeatLine.classList.remove('is-playing');
+      if (birthdayAudio.currentTime > 0 && !birthdayAudio.ended) {
+        musicControl.setAttribute('aria-pressed', 'false');
+        musicControl.setAttribute('aria-label', 'Start music');
+        loveStatus.textContent = 'Music paused.';
+      }
+    });
+    birthdayAudio.addEventListener('ended', () => {
+      musicControl.setAttribute('aria-pressed', 'false');
+      musicControl.setAttribute('aria-label', 'Start music');
+      heartbeatLine.classList.remove('is-playing');
+    });
+    birthdayAudio.addEventListener('error', () => {
+      musicControl.setAttribute('aria-label', 'Audio unavailable');
+      loveStatus.textContent = 'Video Project 1.mp3 could not be loaded.';
+    });
+
     const openLetterButton = document.getElementById('openLetter');
-    const beginStoryButton = document.getElementById('beginStory');
     const nextToLetterButton = document.getElementById('nextToLetter');
     const birthdayWishButton = document.getElementById('birthdayWish');
     const heartButton = document.getElementById('heartButton');
@@ -1066,10 +1333,16 @@
       if (surprise.hidden) {
         surprise.hidden = false;
         openLetterButton.setAttribute('aria-expanded', 'true');
-        openLetterButton.innerHTML = 'Your letter is open <span aria-hidden="true">♡</span>';
-        celebrate(openLetterButton);
+        nextToLetterButton.innerHTML = 'Love letter is open <span aria-hidden="true">♡</span>';
+        nextToLetterButton.disabled = true;
+        celebrate(nextToLetterButton);
       }
       surprise.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function goToReadLetterButton() {
+      document.getElementById('memory').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.setTimeout(() => nextToLetterButton.focus({ preventScroll: true }), 550);
     }
 
     function sendLove(origin) {
@@ -1159,14 +1432,18 @@
     window.addEventListener('resize', updateScrollProgress);
     updateScrollProgress();
 
-    beginStoryButton.addEventListener('click', () => {
-      document.getElementById('memory').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    openLetterButton.addEventListener('click', revealLetter);
+    openLetterButton.addEventListener('click', goToReadLetterButton);
     nextToLetterButton.addEventListener('click', revealLetter);
-    heartButton.addEventListener('click', () => {
+    heartButton.addEventListener('click', (event) => {
+      if (event.target.closest('.music-control')) return;
       sendLove(heartButton);
       loveStatus.textContent = 'A little love sent to Rutuja.';
+    });
+    heartButton.addEventListener('keydown', (event) => {
+      if (event.target !== heartButton || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.stopPropagation();
+      event.preventDefault();
+      heartButton.click();
     });
     document.querySelectorAll('.note-card').forEach((card) => {
       card.addEventListener('click', () => {
