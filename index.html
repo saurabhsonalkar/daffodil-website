@@ -544,11 +544,17 @@
     .hand-gesture {
       position: relative;
       z-index: 1;
-      font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
-      font-size: 56px;
-      line-height: 1;
+      width: 132px;
+      height: 82px;
+      display: grid;
+      place-items: center;
       filter: drop-shadow(0 5px 8px rgba(69, 42, 49, .18));
       animation: handshake-gentle 2.8s ease-in-out infinite;
+    }
+    .hand-gesture img {
+      width: 118px;
+      height: 118px;
+      object-fit: contain;
     }
     .gesture-heart {
       position: absolute;
@@ -945,7 +951,8 @@
       .memory-photo { aspect-ratio: .76; padding: 26px 23px; gap: 12px; }
       .memory-ornament { width: 108px; height: 82px; }
       .memory-ornament::before { width: 68px; height: 68px; }
-      .hand-gesture { font-size: 48px; }
+      .hand-gesture { width: 112px; height: 70px; }
+      .hand-gesture img { width: 104px; height: 104px; }
       .gesture-heart { top: 0; right: 11px; }
       .memory-quote { font-size: 1.18rem; }
       .memory-copy { padding: 0 2px; }
@@ -1104,7 +1111,9 @@
         <div class="memory-photo-wrap">
           <div class="memory-photo">
             <span class="memory-ornament" role="img" aria-label="A romantic handshake promise">
-              <span class="hand-gesture" aria-hidden="true">🫱🏻‍🫲🏻</span>
+              <span class="hand-gesture" aria-hidden="true">
+                <img src="handshake.svg" alt="" />
+              </span>
               <span class="gesture-heart" aria-hidden="true">♥</span>
             </span>
             <p class="memory-card-label">A promise</p>
